@@ -24,9 +24,13 @@ while (authenticated)
 
 bool exit = true;
 decimal openingBalance = 15000.00m;
+decimal finalBalance = openingBalance;
+decimal dailyLimit = 10000.00m;
+decimal maxWithdrawalAmount = 5000.00m;
+decimal banknotes200 = 20;
+decimal banknotes100 = 30;
 while (exit)
 {
-    decimal finalBalance = openingBalance;
     Console.WriteLine("1. Check Balance, 2. Withdraw Cash, 3. Deposit Cash, 4. Exit");
     Console.Write("Choose: ");
     bool isValidChoice = int.TryParse(Console.ReadLine(), out int choice);
@@ -41,11 +45,110 @@ while (exit)
     }
     else if (choice == 1)
     {
-        //
+        Console.WriteLine($"Your balance is: {finalBalance} EGP");
     }
     else if (choice == 2)
     {
-        //
+        Console.Write("Amount to withdraw: ");
+        bool isValidAmount = decimal.TryParse(Console.ReadLine(), out decimal amount);
+        if (!isValidAmount )
+        {
+            Console.WriteLine("Invalid amount. Please try again.");
+            continue;
+        }
+        else if (amount < 100)
+        {
+            Console.WriteLine("Minimum withdrawal amount is 100 EGP. Please enter a higher amount.");
+            continue;
+        }
+        else if (amount > maxWithdrawalAmount)
+        {
+            Console.WriteLine("Maximum withdrawal amount is 5000 EGP. Please enter a lower amount.");
+            continue;
+        }
+        else if (amount > dailyLimit)
+        {
+            Console.WriteLine("Maximum withdrawal daily limit amount is 10000 EGP. Please try again tomorrow.");
+            continue;
+        }
+        else if (amount > finalBalance)
+        {
+            Console.WriteLine("Insufficient funds. Please enter a lower amount.");
+            continue;
+        }
+        else
+        {
+            decimal reminder = amount % 200;
+            if (reminder == 0)
+            {
+                decimal numberOf200s = amount / 200;
+                if (numberOf200s > banknotes200)
+                {
+                    decimal remainingAmount = amount - (banknotes200 * 200);
+                    if (remainingAmount / 100 <= banknotes100)
+                    {
+                        Console.WriteLine($"Take: {banknotes200} x 200 EGP, {remainingAmount / 100} x 100 EGP");
+                        finalBalance -= amount;
+                        banknotes200 = 0;
+                        banknotes100 -= remainingAmount / 100;
+                        dailyLimit -= amount;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Insufficient banknotes. Please enter a lower amount.");
+                        continue;
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"Take: {numberOf200s} x 200 EGP");
+                    finalBalance -= amount;
+                    banknotes200 -= numberOf200s;
+                    dailyLimit -= amount;
+                }
+            }
+            else if (reminder == 100)
+            {
+                decimal numberOf200s = (amount - 100) / 200;
+                if (numberOf200s > banknotes200)
+                {
+                    decimal remainingAmount = amount - (banknotes200 * 200);
+                    if (remainingAmount / 100 <= banknotes100)
+                    {
+                        Console.WriteLine($"Take: {banknotes200} x 200 EGP, {remainingAmount / 100} x 100 EGP");
+                        finalBalance -= amount;
+                        banknotes200 = 0;
+                        banknotes100 -= remainingAmount / 100;
+                        dailyLimit -= amount;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Insufficient banknotes. Please enter a lower amount.");
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (banknotes100 < 1)
+                    {
+                        Console.WriteLine("Insufficient banknotes. Please enter a lower amount.");
+                        continue;
+                    }
+                    else
+                    {
+                        Console.WriteLine($"Take: {numberOf200s} x 200 EGP, 1 x 100 EGP");
+                        finalBalance -= amount;
+                        banknotes200 -= numberOf200s;
+                        banknotes100 -= 1;
+                        dailyLimit -= amount;
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine("Invalid amount. Please enter a multiple of 100 EGP.");
+            }
+        }
     }
     else if (choice == 3)
     {
