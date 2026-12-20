@@ -1,9 +1,9 @@
 ﻿
 bool authenticated = true;
+int attempts = 3;
+int PIN = 1234;
 while (authenticated)
 {
-    int attempts = 3;
-    int PIN = 1234;
     Console.Write("Enter PIN: ");
     bool isAuthenticated = int.TryParse(Console.ReadLine(), out int enteredPIN);
     if (!isAuthenticated || enteredPIN != PIN)
@@ -27,6 +27,8 @@ decimal openingBalance = 15000.00m;
 decimal finalBalance = openingBalance;
 decimal dailyLimit = 10000.00m;
 decimal maxWithdrawalAmount = 5000.00m;
+decimal finalWithdrawal = 0;
+decimal finalDeposit = 0;
 decimal banknotes200 = 20;
 decimal banknotes100 = 30;
 while (exit)
@@ -38,10 +40,6 @@ while (exit)
     {
         Console.WriteLine("Invalid choice. Please try again.");
         continue;
-    }
-    else if (choice == 4)
-    {
-        exit = false;
     }
     else if (choice == 1)
     {
@@ -92,6 +90,7 @@ while (exit)
                         banknotes200 = 0;
                         banknotes100 -= remainingAmount / 100;
                         dailyLimit -= amount;
+                        finalWithdrawal += amount;
                     }
                     else
                     {
@@ -105,6 +104,8 @@ while (exit)
                     finalBalance -= amount;
                     banknotes200 -= numberOf200s;
                     dailyLimit -= amount;
+                    finalWithdrawal += amount;
+
                 }
             }
             else if (reminder == 100)
@@ -120,6 +121,8 @@ while (exit)
                         banknotes200 = 0;
                         banknotes100 -= remainingAmount / 100;
                         dailyLimit -= amount;
+                        finalWithdrawal += amount;
+
                     }
                     else
                     {
@@ -141,6 +144,8 @@ while (exit)
                         banknotes200 -= numberOf200s;
                         banknotes100 -= 1;
                         dailyLimit -= amount;
+                        finalWithdrawal += amount;
+
                     }
                 }
             }
@@ -152,9 +157,9 @@ while (exit)
     }
     else if (choice == 3)
     {
-        decimal depositlimit = 20000.00m;
-        decimal depositbanknotes200 = 0;
-        decimal depositbanknotes100 = 0;
+        decimal depositLimit = 20000.00m;
+        decimal depositBanknotes200 = 0;
+        decimal depositBanknotes100 = 0;
 
         Console.Write("How many banknotes to deposit: ");
         bool isValidDeposit = decimal.TryParse(Console.ReadLine(), out decimal numberOfBanknotes);
@@ -173,7 +178,7 @@ while (exit)
                 {
                     Console.WriteLine("Invalid banknotes, accept only (200 , 100). Please try again.");
                 }
-                else if ((depositbanknotes100 * 100) + (depositbanknotes200 * 200) > depositlimit)
+                else if ((depositBanknotes100 * 100) + (depositBanknotes200 * 200) > depositLimit)
                 {
 
                     Console.WriteLine("Deposit limit 20000 EGP");
@@ -181,10 +186,10 @@ while (exit)
                 }
 
                 else if (banknotes == 200)
-                    depositbanknotes200++;
+                    depositBanknotes200++;
 
                 else if (banknotes == 100)
-                    depositbanknotes100++;
+                    depositBanknotes100++;
 
                 else
                 {
@@ -193,16 +198,34 @@ while (exit)
                 numberOfBanknotes--;
             }
         }
-        decimal depositAmount = (depositbanknotes200 * 200) + (depositbanknotes100 * 100);
-        decimal newBalance = finalBalance + depositAmount;
+        decimal depositAmount = (depositBanknotes200 * 200) + (depositBanknotes100 * 100);
 
         Console.WriteLine($"accepted deposit amount: {depositAmount} EGP");
-        Console.WriteLine($"deposit banknotes of 200 is {depositbanknotes200}, banknotes of 100 is {depositbanknotes100}");
-        
-        finalBalance = newBalance;
-        banknotes200 += depositbanknotes200;
-        banknotes100 += depositbanknotes100;
+        Console.WriteLine($"deposit banknotes of 200 is {depositBanknotes200}, banknotes of 100 is {depositBanknotes100}");
+
+        finalBalance += depositAmount;
+        finalDeposit += depositAmount;
+        banknotes200 += depositBanknotes200;
+        banknotes100 += depositBanknotes100;
         Console.WriteLine($"Deposit successful. New balance: {finalBalance} EGP");
     }
+    else
+    {
+        Console.WriteLine("===== SESSION SUMMARY =====");
+        Console.WriteLine($"Opening balance : {openingBalance}");
+        Console.WriteLine($"Total withdrawn : {finalWithdrawal}");
+        Console.WriteLine($"Total deposited {finalDeposit}");
+        Console.WriteLine($"Final balance : {finalBalance}");
 
+        if (finalBalance > openingBalance)
+            Console.WriteLine("Balance status : Increased");
+
+        else if (finalBalance < openingBalance)
+            Console.WriteLine("Balance status : Decreased");
+
+        else
+            Console.WriteLine("Balance status : Not change");
+
+        exit = false;
+    }
 }
