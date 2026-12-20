@@ -28,6 +28,7 @@ decimal finalBalance = openingBalance;
 decimal dailyLimit = 10000.00m;
 decimal maxWithdrawalAmount = 5000.00m;
 decimal finalWithdrawal = 0;
+decimal depositLimit = 20000.00m;
 decimal finalDeposit = 0;
 decimal banknotes200 = 20;
 decimal banknotes100 = 30;
@@ -71,7 +72,7 @@ while (exit)
         }
         else if (amount > finalBalance)
         {
-            Console.WriteLine("Insufficient funds. Please enter a lower amount.");
+            Console.WriteLine("Not enough balance");
             continue;
         }
         else
@@ -94,7 +95,7 @@ while (exit)
                     }
                     else
                     {
-                        Console.WriteLine("Insufficient banknotes. Please enter a lower amount.");
+                        Console.WriteLine("Not enough balance banknotes in ATM. Please enter a lower amount.");
                         continue;
                     }
                 }
@@ -157,9 +158,9 @@ while (exit)
     }
     else if (choice == 3)
     {
-        decimal depositLimit = 20000.00m;
         decimal depositBanknotes200 = 0;
         decimal depositBanknotes100 = 0;
+        decimal totalDeposit = 0;
 
         Console.Write("How many banknotes to deposit: ");
         bool isValidDeposit = decimal.TryParse(Console.ReadLine(), out decimal numberOfBanknotes);
@@ -172,42 +173,53 @@ while (exit)
         {
             while (numberOfBanknotes > 0)
             {
+                numberOfBanknotes--;
                 Console.Write("Enter the denomination of banknotes to deposit (200 or 100): ");
                 bool isValidDenomination = int.TryParse(Console.ReadLine(), out int banknotes);
                 if (!isValidDenomination || (banknotes != 200 && banknotes != 100))
                 {
                     Console.WriteLine("Invalid banknotes, accept only (200 , 100). Please try again.");
-                }
-                else if ((depositBanknotes100 * 100) + (depositBanknotes200 * 200) > depositLimit)
-                {
-
-                    Console.WriteLine("Deposit limit 20000 EGP");
                     continue;
                 }
-
                 else if (banknotes == 200)
+                {
+                    totalDeposit += banknotes;
                     depositBanknotes200++;
-
+                }
                 else if (banknotes == 100)
+                {
                     depositBanknotes100++;
-
+                    totalDeposit += banknotes;
+                }
                 else
                 {
                     Console.WriteLine("Invalid banknotes. enter 200 or 100 only.");
                 }
-                numberOfBanknotes--;
+
+
+                if (totalDeposit >= depositLimit)
+                {
+                    Console.WriteLine($"Deposit limit {depositLimit} EGP");
+                    break;
+                }
             }
         }
         decimal depositAmount = (depositBanknotes200 * 200) + (depositBanknotes100 * 100);
 
-        Console.WriteLine($"accepted deposit amount: {depositAmount} EGP");
-        Console.WriteLine($"deposit banknotes of 200 is {depositBanknotes200}, banknotes of 100 is {depositBanknotes100}");
+        if (depositAmount >= 100)
+        {
+            finalBalance += depositAmount;
+            finalDeposit += depositAmount;
+            banknotes200 += depositBanknotes200;
+            banknotes100 += depositBanknotes100;
 
-        finalBalance += depositAmount;
-        finalDeposit += depositAmount;
-        banknotes200 += depositBanknotes200;
-        banknotes100 += depositBanknotes100;
-        Console.WriteLine($"Deposit successful. New balance: {finalBalance} EGP");
+            Console.WriteLine($"accepted deposit amount: {depositAmount} EGP");
+            Console.WriteLine($"deposit banknotes of 200 is {depositBanknotes200}, banknotes of 100 is {depositBanknotes100}");
+        }
+        else
+        {
+            Console.WriteLine("No deposit was made.");
+        }
     }
     else
     {
